@@ -87,8 +87,9 @@ export async function renderViiFeed({api,frame,L,esc,money,settings,lang,prepare
   };
   const applyFilters=value=>{filters=restoreFeedFilters(value);try{sessionStorage.setItem('vii-filters:'+brand,JSON.stringify(filters));}catch{}draw();const active=hasFilters(filters),button=document.querySelector('#intent-open');if(button){const count=[filters.available,filters.min,filters.max].filter(Boolean).length;button.innerHTML=viiIcon('search')+'<span>'+esc([filters.q,filters.category,filters.checkIn&&[filters.checkIn,filters.checkOut].filter(Boolean).join(' → '),filters.guests>1?filters.guests+' '+L('huéspedes','guests'):'',count?count+' '+L('filtros','filters'):''].filter(Boolean).join(' · ')||(brand==='viiconcierge'?L('¿A dónde?','Where to?'):L('Buscar en ','Search ')+{shop:'ViiShop',viilife:'ViiLife'}[brand]))+'</span>';document.querySelector('#clear-intent').hidden=!active;}feed.scrollTo({top:0,behavior:'instant'});};
   draw();
-  if(brand&&!items.length&&!likesOnly&&!hasFilters(filters)&&sources[brand==='shop'?0:brand==='viiconcierge'?1:2].status==='fulfilled'){
-    document.querySelector('#vii-tiles').insertAdjacentHTML('beforeend',waitlistMarkup(brand,{L}));bindWaitlists({api,L});
+  if(brand&&!likesOnly){
+    document.querySelector('.vii-feed-shell').insertAdjacentHTML('beforeend',waitlistMarkup(brand,{L}));
+    bindWaitlists({api,L});
   }
   mountLaunchUI({api,L,esc});
   if(brand&&hasFilters(filters))applyFilters(filters);

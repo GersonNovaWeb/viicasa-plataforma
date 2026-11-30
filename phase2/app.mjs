@@ -175,7 +175,7 @@ export async function buildPhase2App(databases,vault,{origin='http://127.0.0.1:3
   app.get('/health/live',async()=>({ok:true}));
   app.get('/health/ready',async(r,reply)=>{try{await Promise.all([databases.commercial.query('SELECT 1'),databases.platform.query('SELECT 1')]);return{ok:true};}catch{return reply.code(503).send({ok:false});}});
   app.post('/api/commercial/outbox/process',{preHandler:guards.adminGuard,schema:{body:{type:'object',additionalProperties:false,properties:{}}}},async()=>{await app.processMail();return{ok:true};});
-  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.mp4':'video/mp4'};
+  const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.ico':'image/x-icon','.mp4':'video/mp4'};
   app.get('/*',async(req,reply)=>{
     const pathname=new URL(req.url,origin).pathname;
     let relative,portalRole;
@@ -196,6 +196,7 @@ export async function buildPhase2App(databases,vault,{origin='http://127.0.0.1:3
     }
     if(relative){/* The explicit team routes above take precedence over the public site. */}
     else if(pathname==='/')relative='viicasa-frontend-prototype/index.html';
+    else if(pathname==='/favicon.ico')relative='viicasa-frontend-prototype/assets/favicon.ico';
     else if(pathname==='/assets/logo-email.png')relative='viicasa-backend/assets/logo-email.png';
     else if(pathname==='/fase2')relative='phase2/public/index.html';
     else if(pathname==='/cliente')relative='phase2/public/customer.html';

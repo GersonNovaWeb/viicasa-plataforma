@@ -2,13 +2,28 @@
 <html class="platform-shell" lang="en" data-vii-ux-final>
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
   <meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#f7f4ee">
   <style>html.platform-shell{background:#f7f4ee;color-scheme:light}html.platform-shell body{background:#f7f4ee}</style>
+  <style>
+    #vii-startup{display:none}
+    @media (scripting:enabled){
+      /* A delayed, non-moving step releases the HTML even if the app never starts. */
+      body.platform:has(> #vii-startup){animation:vii-startup-window 0s 12s backwards!important}
+      @keyframes vii-startup-window{from{--vii-startup-layout:grid;visibility:hidden}}
+      #vii-startup{display:var(--vii-startup-layout,none);visibility:visible;position:fixed;inset:0;z-index:10000;place-content:center;justify-items:center;gap:12px;background:#f7f4ee}
+      #vii-startup img{display:block;width:clamp(120px,19vw,166px);height:auto}
+      #vii-startup::after{content:"";width:64px;height:2px;background:linear-gradient(90deg,#243d34,#243d34) left/40% 100% no-repeat,#d8dbce;animation:vii-startup-progress 1.3s ease-in-out infinite alternate}
+      @keyframes vii-startup-progress{to{background-position:right}}
+    }
+    @media (prefers-reduced-motion:reduce){#vii-startup::after{animation:none;background-position:center}}
+  </style>
   <link rel="stylesheet" href="/brand.css">
   <title>VII — The art of being home</title>
   <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/platform.css"><link rel="stylesheet" href="/cleaning.css"><link rel="stylesheet" href="/commerce-ux.css"><link rel="stylesheet" href="/photo-gallery.css"><link rel="stylesheet" href="/vii-ux.css"><link rel="stylesheet" href="/vii-final.css"><link rel="stylesheet" href="/launch-corrections.css"><script src="/platform.js" type="module"></script>
 </head>
 <body class="platform">
+  <div id="vii-startup" role="progressbar" aria-label="VIICASA"><img src="/assets/viicasa-logo-black.png" width="166" height="83" alt=""></div>
   <a class="skip" href="#feed">Ir al contenido / Skip to content</a>
   <header class="header">
     <a class="wordmark" href="/" aria-label="VII"><img class="brand-logo" src="/assets/viicasa-logo-black.png" width="66" height="44" alt="VII"><span class="brand-caption">THE ART OF BEING HOME</span></a>
