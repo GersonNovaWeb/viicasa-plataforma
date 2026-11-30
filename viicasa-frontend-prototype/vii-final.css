@@ -257,8 +257,8 @@ html[data-vii-ux-final] body[data-service-brand] .vx-back{display:none}
   html[data-vii-ux-final] body[data-vii-brand=home]:not([data-vii-view=likes]) .vii-tile{height:64svh;min-height:450px;max-height:650px}
   html[data-vii-ux-final] body[data-vii-brand=home]:not([data-vii-view=likes]) .vii-tile h2{font-size:17px}
   html[data-vii-ux-final] body[data-vii-brand=home]:not([data-vii-view=likes]) .vii-tile-copy{padding:35px 16px 17px}
-  html[data-vii-ux-final] .vii-account-nav{justify-content:space-around;gap:0;padding:10px 8px max(10px,env(safe-area-inset-bottom))}
-  html[data-vii-ux-final] .vii-account-nav a{font-size:10px;min-width:62px}
+  html[data-vii-ux-final] .vii-account-nav{gap:0;padding:0 8px env(safe-area-inset-bottom,0px)}
+  html[data-vii-ux-final] .vii-account-nav a{flex:1;min-width:0;min-height:44px;align-content:center;font-size:10px}
   html[data-vii-ux-final] .vii-account-nav svg{width:20px;height:20px}
   html[data-vii-ux-final] .vii-search-wrap{padding-bottom:16px}
   html[data-vii-ux-final] body.vii-experience .vii-search{min-height:40px;font-size:12px}
