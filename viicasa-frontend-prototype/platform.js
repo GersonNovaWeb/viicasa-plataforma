@@ -8,7 +8,7 @@ import {enhanceCommerce} from './commerce-ux.js';
 import {installPageScroll,scrollFeedTo,resetPageScroll,finishPageScroll} from './scroll-navigation.js';
 import {preferredLanguage,saveLanguage} from './language.js';
 import {installSectionMotion} from './section-motion.js';
-import {mountDetailHeader} from './vii-ui.js';
+import {accountNavigation,mountDetailHeader} from './vii-ui.js';
 import {galleryMarkup,mountPhotoGallery} from './photo-gallery.js';
 import {installItemMotion} from './gallery-motion.js';
 import {sampleProductGallery} from './sample-product-gallery.js';
@@ -255,13 +255,55 @@ async function socialSignIn(button,providerId){
     buttons.forEach(b=>b.disabled=!enabled[b.dataset.socialLogin]);
   }
 }
+function accountActivity(tab,account){
+  const views={
+    orders:[L('Mis pedidos','My orders'),L('Aún no hay pedidos.','No orders yet.'),'/shop',L('Explorar ViiShop','Explore ViiShop')],
+    services:[L('Mis servicios ViiLife','My ViiLife services'),L('Aún no hay servicios de limpieza.','No cleaning services yet.'),'/viilife',L('Ver servicios ViiLife','Explore ViiLife services')],
+    agenda:[L('Mi agenda de estancias','My stay schedule'),L('Aún no hay reservas de estancias.','No stays booked yet.'),'/viiconcierge',L('Explorar estancias','Explore stays')]
+  };
+  const [title,empty,destination,action]=views[tab];
+  const rows=account.items.filter(row=>tab==='orders'||row.kind===(tab==='services'?'cleaning':'booking'));
+  if(tab==='agenda')rows.sort((a,b)=>(a.detail?.check_in||'9999').localeCompare(b.detail?.check_in||'9999'));
+  const calendar=new Intl.DateTimeFormat(lang,{dateStyle:'medium',timeZone:'UTC'});
+  function dateLabel(value){
+    if(!value)return '';
+    const date=new Date(value);
+    return Number.isNaN(date.getTime())?'':calendar.format(date);
+  }
+  const list=rows.map(row=>{
+    const detail=row.detail||{};
+    const brand=row.kind==='booking'?'ViiConcierge':row.kind==='cleaning'?'ViiLife':'ViiShop';
+    let name=brand,when=dateLabel(row.created_at);
+    if(row.kind==='booking'){
+      name=detail.property_name||brand;
+      when=[dateLabel(detail.check_in),dateLabel(detail.check_out)].filter(Boolean).join(' – ')||L('Fechas por confirmar','Stay dates pending');
+    }else if(row.kind==='cleaning'){
+      name=L('Limpieza ViiLife','ViiLife cleaning');
+      const requested=dateLabel(detail.schedule?.start_date);
+      if(requested)when=L('Fecha solicitada: ','Requested date: ')+requested;
+    }
+    const ref=String(row.id);
+    return `<a href="/checkout?id=${encodeURIComponent(ref)}"><div><strong>${esc(name)}</strong><p>${when?esc(when)+' · ':''}${esc(ref.slice(0,8))}</p></div><span class="status">${esc(statusLabel(row.status))}</span><strong>${money(row.total_minor,row.currency)}</strong></a>`;
+  }).join('');
+  const guestNote=account.profile?'':`<p class="quiet">${L('Estás viendo la actividad de este navegador.','You’re viewing activity from this browser.')}</p>`;
+  const access=account.profile?'':`<details class="account-section-login"><summary>${L('Iniciar sesión en mi cuenta','Sign in to my account')}</summary>${loginCard()}</details>`;
+  return `<section class="page-wrap account-page account-activity"><p class="kicker">VII · ${L('MI CUENTA','MY ACCOUNT')}</p><h1>${title}</h1>${guestNote}<div class="activity-list">${list||`<div class="empty"><p>${empty}</p><a class="btn outline" href="${destination}">${action}</a></div>`}</div>${access}</section>`+accountNavigation(L,{active:tab});
+}
 async function account(){
   const a=await api('/account');
-  const tab=new URLSearchParams(location.search).get('tab');if(tab==='services')a.items=a.items.filter(x=>x.kind==='cleaning');if(tab==='agenda')a.items=a.items.filter(x=>x.kind==='booking');
+  const tab=new URLSearchParams(location.search).get('tab');
+  const isActivity=['orders','services','agenda'].includes(tab);
+  if(isActivity){
+    frame(accountActivity(tab,a));
+    document.title=$('.account-activity h1').textContent+' · VIICASA';
+  }else {
   frame(`<section class="page-wrap account-page"><div class="section-title"><div><p class="kicker">VII · ${L('MI CUENTA','MY ACCOUNT')}</p><h1>${a.profile?L('Bienvenido,','Welcome,')+'<br><em>'+esc(a.profile.name)+'.</em>':L('Tu espacio personal.','Your personal space.')}</h1></div>${a.profile?`<button class="btn outline" id="logout">${L('Cerrar sesión','Sign out')}</button>`:loginCard()}</div>${a.profile?`<p class="quiet">${L('Zona al registrarte (estimada por IP)','Registration region (estimated by IP)')}: <span class="tag">${regionLabel(a.profile.registration?.region)}</span></p><p class="quiet">${esc(providerName(a.profile.login_provider))} · ${verificationLabel(a.profile.email_verified)}</p>`:''}<section id="viilife-orders"><h3>${L('Mis pedidos ViiLife','My ViiLife orders')}</h3><div class="activity-list">${a.items.filter(c=>c.kind==='cleaning').map(c=>`<a href="/checkout?id=${esc(c.id)}"><div><strong>ViiLife · ${esc(c.id.slice(0,8))}</strong><p>${statusLabel(c.status)}</p></div><strong>${money(c.total_minor,c.currency)}</strong><span>${c.status==='pending'?L('Ver y pagar','View & pay'):L('Ver pedido','View order')} ↗</span></a>`).join('')||`<p>${L('No hay pedidos ViiLife en esta cuenta.','No ViiLife orders in this account.')}</p>`}</div></section><h3>${L('Reservaciones y pedidos','Bookings & orders')}</h3>${!a.profile?`<p class="quiet">${L('Estas operaciones pertenecen a la sesión de este navegador. Inicia sesión antes de reservar para asociarlas a tu cuenta.','These checkouts belong to this browser session. Sign in before booking to associate them with your account.')}</p>`:''}<div class="activity-list">${a.items.filter(c=>c.kind!=='cleaning').map(c=>`<a href="/checkout?id=${c.id}"><span>${icon(c.kind==='booking'?'home':'bag')}</span><div><strong>${esc(c.detail.property_name||'ViiShop')}</strong><p>${new Date(c.created_at).toLocaleDateString(lang==='es'?'es-MX':'en-US')} · ${esc(c.id.slice(0,8))}</p></div><span class="status ${c.status}">${statusLabel(c.status)}</span><strong>${money(c.total_minor,c.currency)}</strong><span>↗</span></a>`).join('')||`<div class="empty"><p>${L('Todavía no hay operaciones en esta sesión.','No checkouts in this session yet.')}</p><a class="btn outline" href="/propiedades">${L('Explorar propiedades','Explore properties')}</a></div>`}</div></section>`);
+  }
   document.querySelectorAll('[data-social-login]').forEach(b=>b.onclick=()=>socialSignIn(b,b.dataset.socialLogin));
   bindEmailLogin({api,L,settings,lang});
-  if($('#logout'))$('#logout').onclick=async()=>{await api('/auth/logout',{method:'POST'});location.reload();};await cleaning().preferences();if(a.profile&&location.hash==='#viilife-orders')scrollFeedTo($('#feed'),$('#viilife-orders'),{offset:$('.header').getBoundingClientRect().height+24});
+  if($('#logout'))$('#logout').onclick=async()=>{await api('/auth/logout',{method:'POST'});location.reload();};
+  if(isActivity)return;
+  await cleaning().preferences();if(a.profile&&location.hash==='#viilife-orders')scrollFeedTo($('#feed'),$('#viilife-orders'),{offset:$('.header').getBoundingClientRect().height+24});
 }
 async function otherRoute(path){if(path==='/viilife/limpieza')return cleaning().page();if(path==='/')return home();if(path==='/coleccion')return catalogue();if(path.startsWith('/shop/'))return product(path.split('/')[2]);if(path==='/checkout')return checkout();if(path==='/cuenta')return account();if(path==='/admin')return admin();if(path.startsWith('/pago/')){const id=new URLSearchParams(location.search).get('checkout');if(id)return checkoutResult(id);}if(path==='/privacidad'){frame(`<section class="page-wrap narrow"><p class="kicker">VII</p><h1>${L('Privacidad y condiciones.','Privacy & terms.')}</h1><p class="error">${L('Borrador pendiente de aprobación. No habilitar operaciones públicas antes de completar esta información.','Draft pending approval. Do not enable public checkouts before completing this information.')}</p><h3>${L('Datos de contacto','Contact details')}</h3><p>${L('Los formularios recaban nombre, email y teléfono para atender solicitudes y gestionar operaciones. Falta confirmar responsable, contacto, conservación y procedimiento de derechos.','Forms collect name, email and phone to handle enquiries and checkouts. The controller, contact, retention and rights process must be confirmed.')}</p><h3>${L('Reservaciones y compras','Bookings & purchases')}</h3><p>${L('Revisa las condiciones específicas de la propiedad y el desglose antes de reservar. La política de cancelación, devoluciones, saldo pendiente y entrega deberá aprobarse antes del lanzamiento.','Review property-specific terms and the price breakdown before booking. Cancellation, refunds, balance collection and delivery policies must be approved before launch.')}</p><p>${L('Las cookies de sesión son necesarias para proteger el acceso y conservar el carrito. La preferencia de idioma se guarda en este dispositivo. Al crear una cuenta, guardamos una estimación del país y la zona (Canadá o resto del mundo) a partir de la IP. No guardamos la IP completa para esa clasificación; puede resultar no detectable.','Session cookies protect access and retain the basket. The language preference is stored on this device. When you create an account, we save an IP-based country and region estimate (Canada or rest of the world). We do not store the full IP for this classification; location may be unavailable.')}</p></section>`);return;}throw Error(L('Página no encontrada.','Page not found.'));}
 

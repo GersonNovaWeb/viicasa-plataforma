@@ -12,6 +12,14 @@ test('tile markup separates media, brand tag and compact purchase content; never
   assert.match(html,/class="vii-tile-media"/);assert.match(html,/class="vii-tile-bottom"/);assert.match(html,/Linen &lt;set>/);assert.match(html,/aria-pressed="true"/);assert.match(html,/href="\/shop\/linen"/);assert.match(html,/href="\/checkout\?product=linen"/);assert.doesNotMatch(html,/reviews|2\.4k|1\.1k/);
   assert.match(tileMarkup(item,{home:true,L,esc,money}),/class="vii-tag">ViiShop/);
 });
+test('the mobile account bar marks only the destination being viewed',()=>{
+  for(const [section,href] of [['orders','/cuenta?tab=orders'],['services','/cliente?tab=services'],['agenda','/cliente?tab=agenda']]){
+    const current=accountNavigation(L,{active:section}).match(/<a\b[^>]*\baria-current="page"[^>]*>/g)||[];
+    assert.equal(current.length,1);
+    assert.ok(current[0].includes('href="'+href+'"'));
+    assert.ok(current[0].includes('data-account-section="'+section+'"'));
+  }
+});
 test('CAD filters reject unpriced items and never convert USD prices',()=>{
   assert.deepEqual(cadProductSummary([{active:true,prices:{CAD:7900},stock:2},{currency:'USD',price_minor:100,stock:10}]),{amount:7900,available:true});
   assert.deepEqual(cadProductSummary([{currency:'USD',price_minor:100,stock:10}]),{amount:null,available:false});

@@ -133,6 +133,9 @@ html[data-vii-ux-final] .vii-scrolling-down .vii-search-wrap{opacity:0;pointer-e
 html[data-vii-ux-final] .vii-account-nav{position:fixed;bottom:0;left:0;right:0;z-index:12;background:#fff;border-top:1px solid var(--vii-line);padding:9px 12px max(9px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:65px}
 html[data-vii-ux-final] .vii-account-nav a{display:grid;justify-items:center;gap:5px;color:var(--vii-navy);font:11px Arial,sans-serif;padding:0;border:0;min-width:55px}
 html[data-vii-ux-final] .vii-account-nav a[aria-current=page]{color:var(--vii-gold)}
+html[data-vii-ux-final] .account-activity+.vii-account-nav a[aria-current=page] svg{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.account-activity .account-section-login{margin-block:2rem}
+.account-activity .account-section-login>summary{cursor:pointer;width:fit-content;padding-block:.5rem;text-decoration:underline;text-underline-offset:.2em}
 html[data-vii-ux-final] .vii-like-tabs,.vii-filter-chips{display:flex;gap:8px;flex-wrap:wrap}
 html[data-vii-ux-final] :is(.vii-like-tabs,.vii-filter-chips) button{border:1px solid var(--vii-line);border-radius:24px;background:#fff;color:var(--vii-navy);padding:9px 14px;font:12px Arial,sans-serif;min-height:38px}
 html[data-vii-ux-final] :is(.vii-like-tabs,.vii-filter-chips) [aria-pressed=true]{background:var(--vii-navy);border-color:var(--vii-navy);color:#fff}
