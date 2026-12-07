@@ -1,4 +1,4 @@
-# VIICASA — plataforma de desarrollo, fase 1
+# VIIHOUSE — plataforma de desarrollo, fase 1
 
 > Para instalar, publicar y validar la versión empaquetada, usar
 > [README.md](../README.md) y [HOSTINGER.md](../HOSTINGER.md) de la raíz.

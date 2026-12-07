@@ -19,7 +19,7 @@ export async function registerCustomers(app,{db,origin}){
     const secret=token(),code=String(randomInt(0,1000000)).padStart(6,'0');
     await tx.query('UPDATE customer_challenges SET used=true WHERE customer_id=$1 AND purpose=$2 AND NOT used',[u.id,purpose]);
     await tx.query("INSERT INTO customer_challenges(token_hash,customer_id,code_hash,purpose,expires_at) VALUES($1,$2,$3,$4,now()+interval '10 minutes')",[hash(secret),u.id,hash(secret+':'+code),purpose]);
-    await queueCommercialMail(tx,'customer-code:'+hash(secret),u.email,serviceMail({subject:purpose==='reset'?'Reset your password':'Verify your email',title:purpose==='reset'?'Password reset':'Confirm your email',paragraphs:[`Hello ${u.name},`,`Your verification code is ${code}. It expires in 10 minutes.`,purpose==='reset'?'Enter it on the password reset screen.':'Enter it to verify your email and open your VII account.'],actionUrl:new URL('/cliente',origin).href}));
+    await queueCommercialMail(tx,'customer-code:'+hash(secret),u.email,serviceMail({subject:purpose==='reset'?'Reset your password':'Verify your email',title:purpose==='reset'?'Password reset':'Confirm your email',paragraphs:[`Hello ${u.name},`,`Your verification code is ${code}. It expires in 10 minutes.`,purpose==='reset'?'Enter it on the password reset screen.':'Enter it to verify your email and open your VIIHOUSE account.'],actionUrl:new URL('/cliente',origin).href}));
     return{challenge:secret,needs_verification:true};
   };
   route('POST','/register',s.object({name:s.str(120,2),email:s.email,password:s.str(128,12)}),async r=>db.transaction(async tx=>{

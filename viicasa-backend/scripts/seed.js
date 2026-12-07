@@ -12,7 +12,7 @@ try{
   await db.transaction(async tx=>{
     if(!await one(tx,"SELECT id FROM properties WHERE slug='casa-demo-viicasa'"))await tx.query(`INSERT INTO properties
       (id,slug,name,description,location,timezone,capacity,bedrooms,bathrooms,nightly_minor,cleaning_minor,deposit_percent,min_nights,currency,policies,published)
-      VALUES($1,'casa-demo-viicasa','Casa de demostración VIICASA','Datos ficticios para pruebas locales','Valle de Bravo','America/Mexico_City',6,3,2,250000,50000,30,2,'MXN','Política de ejemplo; sustituir antes de publicar',true)`,[id()]);
+      VALUES($1,'casa-demo-viicasa','Casa de demostración VIIHOUSE','Datos ficticios para pruebas locales','Valle de Bravo','America/Mexico_City',6,3,2,250000,50000,30,2,'MXN','Política de ejemplo; sustituir antes de publicar',true)`,[id()]);
     if(!await one(tx,"SELECT id FROM products WHERE slug='jarron-demo'")){
       const productId=id();await tx.query(`INSERT INTO products(id,slug,name,description,category,published) VALUES($1,'jarron-demo','Jarrón de demostración','Producto ficticio','Decoración',true)`,[productId]);
       const variantId=id();await tx.query(`INSERT INTO variants(id,product_id,sku,name,price_minor,currency,stock) VALUES($1,$2,'DEMO-JARRON-01','Natural',85000,'MXN',10)`,[variantId,productId]);

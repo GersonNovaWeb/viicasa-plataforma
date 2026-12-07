@@ -1,7 +1,7 @@
 export async function partnerPortal({api,frame,L,esc}){
   const path=location.pathname,params=new URLSearchParams(location.search),role=path==='/anfitrion'?'host':params.get('role')==='host'?'host':'seller';
   const field=(name,label,type='text',extra='')=>`<label>${label}<input name="${name}" type="${type}" ${extra} required></label>`;
-  const shell=content=>frame(`<section class="page-wrap narrow partner-portal"><p class="kicker">VII · ${L('SOCIOS','PARTNERS')}</p>${content}</section>`);
+  const shell=content=>frame(`<section class="page-wrap narrow partner-portal"><p class="kicker">VIIHOUSE · ${L('SOCIOS','PARTNERS')}</p>${content}</section>`);
   if(path==='/socios/activar'){
     shell(`<h1>${L('Activa tu acceso.','Activate your access.')}</h1><form id="partner-form">${field('password',L('Crea una contraseña de 12 caracteres o más','Create a password of at least 12 characters'),'password','minlength="12" maxlength="128" autocomplete="new-password"')}<button class="btn">${L('Activar cuenta','Activate account')}</button><p role="status"></p></form>`);
     bind(async data=>{await api('/partners/activate',{method:'POST',body:{token:params.get('token')||'',password:data.password}});location.replace('/socios');});return;

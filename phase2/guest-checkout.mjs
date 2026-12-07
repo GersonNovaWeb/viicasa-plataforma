@@ -115,7 +115,7 @@ export function guestCheckout({app,db,store,vault,origin,config,customerGuard,ga
   });
   const confirmation=async(tx,kind,id,customer)=>{
     const actionUrl=await sqlLink(tx,kind,id,customer);
-    if(customer.guest)await queueCommercialMail(tx,'guest-access:'+kind+':'+id,customer.email,serviceMail({subject:'Your private VII order link',title:'Your order, without an account',paragraphs:[`Hello ${customer.name},`,'Use this private link to review this order or request. Creating an account is optional. Do not forward this link.'],actionUrl,actionLabel:'View my order'}));
+    if(customer.guest)await queueCommercialMail(tx,'guest-access:'+kind+':'+id,customer.email,serviceMail({subject:'Your private VIIHOUSE order link',title:'Your order, without an account',paragraphs:[`Hello ${customer.name},`,'Use this private link to review this order or request. Creating an account is optional. Do not forward this link.'],actionUrl,actionLabel:'View my order'}));
     return actionUrl;
   };
   return{buyerGuard,sqlLink,confirmation,platformLink,sessionForCheckout,documentGuard,documentLink};

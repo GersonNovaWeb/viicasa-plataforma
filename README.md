@@ -1,4 +1,4 @@
-# VIICASA — plataforma, fase 1
+# VIIHOUSE — plataforma, fase 1
 
 Aplicación Node.js con frontend ES/EN, backend Fastify y Firestore. Incluye
 propiedades, galería, disponibilidad, tienda, dashboard y acceso con Google.

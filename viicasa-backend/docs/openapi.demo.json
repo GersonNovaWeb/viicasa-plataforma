@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "VIICASA API · Fase 1",
+    "title": "VIIHOUSE API · Fase 1",
     "version": "0.1.0",
     "description": "Backend independiente. Importes en centavos. Tokens Bearer distintos para visitantes y administradores."
   },

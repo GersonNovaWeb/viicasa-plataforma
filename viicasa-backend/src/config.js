@@ -1,5 +1,10 @@
 import { resolve } from 'node:path';
 
+export function senderAddress(value = 'no-reply@example.com') {
+  if (/^[^\s<>,@]+@[^\s<>,@]+$/.test(value)) return `VIIHOUSE <${value}>`;
+  return value.replace(/^[^<>]*(?=<)/, name => name.replace(/\b(?:VIICASA|VII)\b/gi, 'VIIHOUSE'));
+}
+
 export function configFromEnv(env = process.env) {
   const production = env.NODE_ENV === 'production';
   const integer = (key, fallback, min, max) => {
@@ -25,7 +30,7 @@ export function configFromEnv(env = process.env) {
     stripeMode: env.STRIPE_MODE || 'test',
     stripeKey: env.STRIPE_SECRET_KEY, stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
     holdMinutes: integer('HOLD_MINUTES', 30, 5, 120), sessionHours: integer('SESSION_HOURS', 8, 1, 24),
-    mailMode: env.MAIL_MODE || 'outbox', mailFrom: env.MAIL_FROM || 'VII <no-reply@example.com>',
+    mailMode: env.MAIL_MODE || 'outbox', mailFrom: senderAddress(env.MAIL_FROM || undefined),
     smtp: { host: env.SMTP_HOST, port: integer('SMTP_PORT', 587, 1, 65535), secure: env.SMTP_SECURE === 'true',
       auth: env.SMTP_USER ? { user: env.SMTP_USER, pass: env.SMTP_PASSWORD } : undefined },
     trustProxy: env.TRUST_PROXY === 'true' ? 1 : false,

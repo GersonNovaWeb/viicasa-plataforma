@@ -2,6 +2,8 @@
 .header .wordmark{grid-template-columns:66px auto;column-gap:12px}
 .brand-logo{display:block;width:66px;height:44px;object-fit:contain;background:transparent;border:0;border-radius:0;padding:0;flex-shrink:0;box-sizing:border-box}
 .header .wordmark>.brand-logo{grid-row:span 2}
+.header .brand-name{grid-column:2;align-self:end;font:500 20px/1.15 Georgia,serif;letter-spacing:.14em}
+.header .wordmark>.brand-caption{grid-column:2;align-self:start;white-space:nowrap}
 .preview-header .brand.brand-with-logo{display:grid;grid-template-columns:66px auto;column-gap:12px;align-items:center;flex-shrink:0}
 .preview-header .brand-with-logo>.brand-logo{grid-row:span 2}
 .preview-header .brand-with-logo>small{grid-column:2}

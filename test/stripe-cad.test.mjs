@@ -9,6 +9,7 @@ test('ViiLife checkout disables adaptive FX without changing shop or property se
   for(const kind of ['cleaning','order','booking']){
     await gateway.create({id:'fixture',currency:'CAD',amount_minor:19998,expires_at:new Date(Date.now()+35*60000).toISOString()},{id:'checkout-fixture',kind,customer_email:'qa@example.invalid'});
   }
+  for(const {params} of captured)assert.deepEqual(params.branding_settings,{display_name:'VIIHOUSE'});
   assert.deepEqual(captured[0].params.adaptive_pricing,{enabled:false});
   assert.equal(captured[0].params.mode,'payment');
   assert.deepEqual(captured[0].params.payment_method_types,['card']);

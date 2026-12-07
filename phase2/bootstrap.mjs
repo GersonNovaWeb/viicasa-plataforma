@@ -13,7 +13,7 @@ export async function seedPhase2({commercial:db,store},{seed=true}={}){
     const admin=randomUUID(),seller=randomUUID();
     const [adminHash,sellerHash]=await Promise.all([passwordHash(demoCredentials.admin.password),passwordHash(demoCredentials.seller.password)]);
     await db.transaction(async tx=>{
-      await tx.query("INSERT INTO team_users(id,email,name,password_hash,role,goal_minor) VALUES($1,$2,'VII Demo Admin',$3,'admin',0),($4,$5,'Alex Morgan · Demo',$6,'seller',2000000)",[admin,demoCredentials.admin.email,adminHash,seller,demoCredentials.seller.email,sellerHash]);
+      await tx.query("INSERT INTO team_users(id,email,name,password_hash,role,goal_minor) VALUES($1,$2,'VIIHOUSE Demo Admin',$3,'admin',0),($4,$5,'Alex Morgan · Demo',$6,'seller',2000000)",[admin,demoCredentials.admin.email,adminHash,seller,demoCredentials.seller.email,sellerHash]);
       for(const service of ['home','commercial','shop','concierge'])await tx.query('INSERT INTO commission_rules(service,basis_points,approved) VALUES($1,500,false)',[service]);
       for(const [name,service,stage,company]of [['Taylor Reed','home','new',''],['Jordan Blake','commercial','proposal','Okanagan Studio · Demo'],['Casey Ellis','concierge','contacted','']]){
         const id=randomUUID();await tx.query("INSERT INTO crm_leads(id,owner_id,name,email,phone,company,service,stage,priority,source,notes) VALUES($1,$2,$3,$4,'+1 250 555 0100',$5,$6,$7,'normal','Demo seed','Fictional prospect for Phase 2 review.')",[id,seller,name,name.toLowerCase().replace(' ','.')+'@example.invalid',company,service,stage]);

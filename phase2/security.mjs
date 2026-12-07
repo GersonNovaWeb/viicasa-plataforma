@@ -37,7 +37,7 @@ export async function beginLogin(db,vault,email,password,dummyHash,requestedRole
     let setup=current.totp_counter<0,secret;
     if(setup){secret=totpSecret();await tx.query('UPDATE team_users SET totp_secret=$2,totp_counter=-1 WHERE id=$1',[user.id,vault.seal(secret)]);await tx.query('DELETE FROM team_challenges WHERE user_id=$1',[user.id]);}
     const challenge=token();await tx.query("INSERT INTO team_challenges(token_hash,user_id,auth_version,expires_at,requested_role) VALUES($1,$2,$3,now()+interval '5 minutes',$4)",[hash(challenge),user.id,current.auth_version,requestedRole]);
-    return{challenge,setup,...(setup?{secret,uri:`otpauth://totp/VII%20Phase%202:${encodeURIComponent(user.email)}?secret=${secret}&issuer=VII%20Phase%202&algorithm=SHA1&digits=6&period=30`}:{})};
+    return{challenge,setup,...(setup?{secret,uri:`otpauth://totp/VIIHOUSE%20Phase%202:${encodeURIComponent(user.email)}?secret=${secret}&issuer=VIIHOUSE%20Phase%202&algorithm=SHA1&digits=6&period=30`}:{})};
   });
 }
 export async function finishLogin(db,vault,challenge,code,requestedRole=null){

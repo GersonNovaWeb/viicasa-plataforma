@@ -1,4 +1,4 @@
-# VIICASA Backend - Fase 1
+# VIIHOUSE Backend - Fase 1
 
 Backend propio para propiedades reservables, tienda, inventario, pedidos, consultas y pagos por API. Sin WordPress, Shopify ni Lodgify.
 El frontend conectado está en `../viicasa-frontend-prototype`, con propiedades,

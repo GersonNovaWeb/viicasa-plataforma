@@ -54,7 +54,7 @@ solo para hacer esta prueba.
 1. Entrar como cliente A, enviar una limpieza de 3 h × 5 días y verificar total.
 2. Confirmar que aparece pendiente en Mi cuenta y en admin, sin aprobación previa.
 3. Completar Stripe Checkout con datos de prueba del sandbox.
-4. En Stripe verificar que el webhook recibió HTTP 2xx; en VIICASA que el pedido
+4. En Stripe verificar que el webhook recibió HTTP 2xx; en VIIHOUSE que el pedido
    está confirmado y el importe/moneda son los mismos.
 5. Revisar la recepción real del recibo en inglés con logo, referencia, conceptos,
    fechas/horas y total. `sent` en el outbox solo significa aceptación por SMTP.
@@ -160,7 +160,7 @@ ciclo. Los pedidos pequeños mantienen el pago directo. Los pedidos históricos
 no se migran y ningún pedido pagado vuelve a solicitar un cobro.
 
 - Pedido grande: `awaiting_approval`, sin plazo de pago mientras espera. Se
-  encolan avisos en inglés al comprador y a `ADMIN_EMAIL`, con la marca VIICASA.
+  encolan avisos en inglés al comprador y a `ADMIN_EMAIL`, con la marca VIIHOUSE.
 - Panel ViiLife: tarifas plegables, tarjetas, filtros y contadores de la página,
   notas y casilla Contactado independiente de la aprobación.
 - Aprobar pago es una acción administrativa explícita: pasa a `pending` por

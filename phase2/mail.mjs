@@ -6,7 +6,7 @@ import {renderedAttachments} from './service-pdf.mjs';
 export async function queueCommercialMail(tx,dedupe,recipient,mail){
   const id=randomUUID();const result=await tx.query('INSERT INTO commercial_mail(id,dedupe,recipient,subject,body,html,attachments,delivery_scope) VALUES($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT(dedupe) DO NOTHING RETURNING id',[id,dedupe,recipient.toLowerCase(),mail.subject,mail.body,mail.html,JSON.stringify(mail.attachments||[]),mail.delivery_scope||'standard']);return result.rows[0]?.id||(await tx.query('SELECT id FROM commercial_mail WHERE dedupe=$1',[dedupe])).rows[0].id;
 }
-export const serviceMail=({subject,title,paragraphs,details=[],actionUrl,actionLabel='Open my VII account'})=>brandedMail({subject:'[PHASE 2 DEMO] '+subject,title,kicker:'VII · VIILIFE',paragraphs,details,actionUrl,actionLabel,testNote:'Phase 2 review environment. Service dates, agreements and payments are for demonstration.'});
+export const serviceMail=({subject,title,paragraphs,details=[],actionUrl,actionLabel='Open my VIIHOUSE account'})=>brandedMail({subject:'[PHASE 2 DEMO] '+subject,title,kicker:'VIIHOUSE · VIILIFE',paragraphs,details,actionUrl,actionLabel,testNote:'Phase 2 review environment. Service dates, agreements and payments are for demonstration.'});
 
 export async function deliverCommercialMail(db,config,transport){
   if(config.mailMode!=='smtp')return{mode:'outbox',sent:0,failed:0};

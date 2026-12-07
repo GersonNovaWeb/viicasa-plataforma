@@ -13,7 +13,7 @@ const db=await openDatabase(configFromEnv());
 try{
   await migrate(db);const userId=id(),encoded=await passwordHash(password);
   await db.transaction(async tx=>{
-    await tx.query('INSERT INTO users(id,email,name,password_hash,role) VALUES($1,$2,$3,$4,$5)',[userId,email,process.env.ADMIN_CREATE_NAME||'Administración VIICASA',encoded,role]);
+    await tx.query('INSERT INTO users(id,email,name,password_hash,role) VALUES($1,$2,$3,$4,$5)',[userId,email,process.env.ADMIN_CREATE_NAME||'Administración VIIHOUSE',encoded,role]);
     await audit(tx,userId,'user.bootstrap',userId);
   });console.log('Usuario creado. No se muestran credenciales.');
 }finally{await db.close();}

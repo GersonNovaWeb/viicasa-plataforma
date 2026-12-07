@@ -1,4 +1,4 @@
-# Preparación de VIICASA para staging en Hostinger
+# Preparación de VIIHOUSE para staging en Hostinger
 
 > Documento histórico anterior al empaquetado. Para este repositorio, seguir
 > [HOSTINGER.md](../HOSTINGER.md) y [README.md](../README.md) de la raíz.

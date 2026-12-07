@@ -12,13 +12,13 @@ export function paymentGateway(config, options={}) {
       // Server-to-server retrieval only; browser return parameters are not proof.
       retrieve(reference) { return stripe.checkout.sessions.retrieve(reference); },
       async create(payment, checkout) {
-        const session = await stripe.checkout.sessions.create({ mode: 'payment', payment_method_types: ['card'],
+        const session = await stripe.checkout.sessions.create({ mode: 'payment', branding_settings: { display_name: 'VIIHOUSE' }, payment_method_types: ['card'],
           // ViiLife's approved prices are CAD, without IP-based currency conversion.
           ...(checkout.kind==='cleaning'?{adaptive_pricing:{enabled:false}}:{}),
           client_reference_id: checkout.id, customer_email: checkout.customer_email,
           metadata: { checkout_id: checkout.id, payment_id: payment.id },
           line_items: [{ quantity: 1, price_data: { currency: payment.currency.toLowerCase(), unit_amount: payment.amount_minor,
-            product_data: { name: `VII · ${checkout.kind === 'booking' ? 'Reservación' : checkout.kind === 'cleaning' ? 'ViiLife · Home cleaning' : 'Pedido'} ${checkout.id}` } } }],
+            product_data: { name: `VIIHOUSE · ${checkout.kind === 'booking' ? 'Reservación' : checkout.kind === 'cleaning' ? 'ViiLife · Home cleaning' : 'Pedido'} ${checkout.id}` } } }],
           success_url: `${config.siteUrl.replace(/\/$/, '')}/pago/resultado?checkout=${checkout.id}`,
           cancel_url: `${config.siteUrl.replace(/\/$/, '')}/pago/cancelado?checkout=${checkout.id}`,
           expires_at: Math.floor(new Date(payment.expires_at).valueOf()/1000),

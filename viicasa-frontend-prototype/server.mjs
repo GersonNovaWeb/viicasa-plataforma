@@ -20,6 +20,6 @@ http.createServer(async (req,res) => {
     res.writeHead(200, {'Content-Type':types[extname(target)]||'application/octet-stream','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin','Cross-Origin-Opener-Policy':'same-origin-allow-popups'});
     res.end(req.method==='HEAD' ? undefined : body);
   } catch {res.writeHead(404).end('Not found');}
-}).listen(Number(process.env.PORT||3015),demo?'127.0.0.1':(process.env.HOST||'0.0.0.0'),()=>console.log(`VII: ${process.env.SITE_URL||'http://127.0.0.1:3015'}/viilife`));
+}).listen(Number(process.env.PORT||3015),demo?'127.0.0.1':(process.env.HOST||'0.0.0.0'),()=>console.log(`VIIHOUSE: ${process.env.SITE_URL||'http://127.0.0.1:3015'}/viilife`));
 platformReady().then(()=>console.log('Platform catalog ready; '+(demo?'isolated local demo':'live mode'))).catch(()=>console.error('Backend unavailable; check Firestore configuration.'));
 let working=false;setInterval(async()=>{if(working)return;working=true;try{await maintenance();}catch{/* Retry next cycle. */}finally{working=false;}},30000).unref();
