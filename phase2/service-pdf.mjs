@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import {documentIssuer} from './service-documents.mjs';
 import {fileURLToPath} from 'node:url';
 import {pricingSummary} from './pricing-calculation.mjs';
 import {financeSummary} from './financial-core.mjs';
@@ -9,11 +10,12 @@ const date=v=>v?new Date(v).toISOString().slice(0,10):'-';
 // Runs inside Node on the server; no browser, remote image, or executable needed.
 export async function servicePdf(kind,record){
   if(!['contract','invoice'].includes(kind))throw Error('Unsupported document type');
-  const doc=new PDFDocument({size:'A4',margin:48,bufferPages:true,info:{Title:kind==='contract'?'VII service agreement':'VII service invoice',Author:'VII',Subject:'Phase 2 demonstration - not a tax invoice'}});
+  const issuer=documentIssuer(record);
+  const doc=new PDFDocument({size:'A4',margin:48,bufferPages:true,info:{Title:issuer+(kind==='contract'?' service agreement':' service invoice'),Author:issuer,Subject:'Phase 2 demonstration - not a tax invoice'}});
   const chunks=[],ready=new Promise((resolve,reject)=>{doc.on('data',c=>chunks.push(c));doc.on('end',()=>resolve(Buffer.concat(chunks)));doc.on('error',reject);});
   const width=doc.page.width-96,bottom=doc.page.height-85;
   const logo=fileURLToPath(new URL('../viicasa-backend/assets/logo-email.png',import.meta.url));
-  const header=()=>{doc.rect(0,0,doc.page.width,90).fill('#111111');doc.image(logo,43,20,{fit:[62,48]});doc.fillColor('#ffffff').font('Times-Roman').fontSize(30).text('VII',118,24,{width:width-70});doc.font('Helvetica').fontSize(8).text('THE ART OF BEING HOME  |  VIILIFE',119,61,{width:width-70});doc.y=112;doc.fillColor('#243d34');};
+  const header=()=>{doc.rect(0,0,doc.page.width,90).fill('#111111');doc.image(logo,43,20,{fit:[62,48]});doc.fillColor('#ffffff').font('Times-Roman').fontSize(30).text(issuer,118,24,{width:width-70});doc.font('Helvetica').fontSize(8).text('THE ART OF BEING HOME  |  VIILIFE',119,61,{width:width-70});doc.y=112;doc.fillColor('#243d34');};
   // Draw running headers after body layout so flowing text cannot erase them.
   doc.y=112;doc.fillColor('#243d34');doc.on('pageAdded',()=>{doc.y=112;doc.fillColor('#243d34');});
   const space=h=>{if(doc.y+h>bottom)doc.addPage();};
@@ -47,10 +49,10 @@ export async function servicePdf(kind,record){
     const financial=financeSummary(record.finance);if(financial.length){space(245);section('Financial history - demonstration');for(const [label,amount]of financial)row(label,cash(amount),{compact:true});paragraph('No real refund or bank transfer is confirmed by this demonstration history.',{size:9});}
     paragraph('Introductory discount already included: '+cash(record.discount_minor));for(const note of s.exclusions)paragraph(note,{size:9});
   }
-  const range=doc.bufferedPageRange();for(let n=range.start;n<range.start+range.count;n++){doc.switchToPage(n);header();const floor=doc.page.height-55,margin=doc.page.margins.bottom;doc.page.margins.bottom=0;doc.moveTo(48,floor-10).lineTo(doc.page.width-48,floor-10).strokeColor('#dedfd7').stroke();doc.fillColor('#777c72').font('Helvetica').fontSize(8).text('VII | Kelowna, British Columbia | info@viicasa.com',48,floor,{width:width-55,lineBreak:false});doc.text((n+1)+' / '+range.count,doc.page.width-90,floor,{width:42,align:'right',lineBreak:false});doc.page.margins.bottom=margin;}
+  const range=doc.bufferedPageRange();for(let n=range.start;n<range.start+range.count;n++){doc.switchToPage(n);header();const floor=doc.page.height-55,margin=doc.page.margins.bottom;doc.page.margins.bottom=0;doc.moveTo(48,floor-10).lineTo(doc.page.width-48,floor-10).strokeColor('#dedfd7').stroke();doc.fillColor('#777c72').font('Helvetica').fontSize(8).text(issuer+' | Kelowna, British Columbia | info@viicasa.com',48,floor,{width:width-55,lineBreak:false});doc.text((n+1)+' / '+range.count,doc.page.width-90,floor,{width:42,align:'right',lineBreak:false});doc.page.margins.bottom=margin;}
   doc.end();return ready;
 }
-export const pdfAttachment=(kind,record)=>({kind,filename:(kind==='contract'?'VII-agreement-'+record.id.slice(0,8):'VII-'+record.number)+(record.status==='paid'?'-receipt':'')+'.pdf',record});
+export const pdfAttachment=(kind,record)=>({kind,filename:documentIssuer(record)+'-'+(kind==='contract'?'agreement-'+record.id.slice(0,8):record.number)+(record.status==='paid'?'-receipt':'')+'.pdf',record});
 export async function renderedAttachments(descriptors=[]){
   if(!Array.isArray(descriptors)||descriptors.length>2)throw Error('Invalid document attachments');
   return Promise.all(descriptors.map(async d=>({filename:d.filename.replace(/[^a-zA-Z0-9._-]/g,'-'),content:await servicePdf(d.kind,d.record),contentType:'application/pdf'})));

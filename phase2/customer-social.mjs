@@ -52,19 +52,19 @@ export async function registerCustomerSocial(app,{db,vault,origin,environment={}
           if(!user||user.auth_version!==flow.target_auth_version)throw Error('Target account revoked');
           if(identityRow&&identityRow.customer_id!==user.id)throw Error('Provider belongs to another account');
           if(await one(tx,'SELECT 1 FROM customer_identities WHERE customer_id=$1 AND provider=$2',[user.id,provider]))throw Error('Provider already linked');
-          // Even with a verified provider email, another VII email account is
+          // Even with a verified provider email, another VIIHOUSE email account is
           // not merged or taken over. Explicit linking can keep a private relay.
           const emailOwner=await one(tx,'SELECT id FROM customer_accounts WHERE email=$1',[identity.email]);if(emailOwner&&emailOwner.id!==user.id)throw Object.assign(Error('Existing account'),{publicCode:'account_conflict'});
         }else if(identityRow){
           user=await one(tx,'SELECT * FROM customer_accounts WHERE id=$1 FOR UPDATE',[identityRow.customer_id]);if(!user?.active||!user.email_verified)throw Error('Access disabled');
         }else{
           if(await one(tx,'SELECT id FROM customer_accounts WHERE email=$1',[identity.email]))throw Object.assign(Error('Existing account'),{publicCode:'link_required'});
-          user={id:randomUUID(),email:identity.email,name:name?.trim().length>=2?name.trim():'VII Customer',auth_version:1,active:true,email_verified:true,password_enabled:false};
+          user={id:randomUUID(),email:identity.email,name:name?.trim().length>=2?name.trim():'VIIHOUSE Customer',auth_version:1,active:true,email_verified:true,password_enabled:false};
           await tx.query('INSERT INTO customer_accounts(id,email,name,password_hash,email_verified,password_enabled) VALUES($1,$2,$3,$4,true,false)',[user.id,user.email,user.name,await passwordHash(token())]);
           await queueCommercialMail(tx,'customer-welcome:'+user.id,user.email,renderWelcomeMail(user,origin));
         }
         if(!identityRow)await tx.query('INSERT INTO customer_identities(provider,subject,customer_id,provider_email) VALUES($1,$2,$3,$4)',[provider,identity.subject,user.id,identity.email]);
-        if(flow.intent==='link')await queueCommercialMail(tx,'identity-linked:'+user.id+':'+provider,user.email,serviceMail({subject:'A sign-in method was linked to your account',title:'Account security update',paragraphs:[`${provider==='google'?'Google':'Apple'} was linked to your VII account. Your orders and primary contact email remain unchanged.`],actionUrl:new URL('/cliente',origin).href}));
+        if(flow.intent==='link')await queueCommercialMail(tx,'identity-linked:'+user.id+':'+provider,user.email,serviceMail({subject:'A sign-in method was linked to your account',title:'Account security update',paragraphs:[`${provider==='google'?'Google':'Apple'} was linked to your VIIHOUSE account. Your orders and primary contact email remain unchanged.`],actionUrl:new URL('/cliente',origin).href}));
         const secret=token();await tx.query("INSERT INTO customer_sessions(token_hash,customer_id,auth_version,expires_at,provider) VALUES($1,$2,$3,now()+interval '8 hours',$4)",[hash(secret),user.id,user.auth_version,provider]);
         await tx.query("UPDATE customer_oauth_flows SET status='complete',verifier_cipher=NULL WHERE state_hash=$1",[flow.state_hash]);return{secret};
       });

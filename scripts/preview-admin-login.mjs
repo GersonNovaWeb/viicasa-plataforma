@@ -35,5 +35,5 @@ const server=http.createServer(async(req,res)=>{
     res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:html);
   }catch{res.writeHead(500).end('Preview unavailable');}
 });
-server.listen(port,'127.0.0.1',()=>console.log(`VIICASA login preview: http://127.0.0.1:${port}/admin`));
+server.listen(port,'127.0.0.1',()=>console.log(`VIIHOUSE login preview: http://127.0.0.1:${port}/admin`));
 for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>server.close(()=>process.exit(0)));

@@ -20,7 +20,7 @@ Google, correo verificado, allowlist y rol del servidor. No se cambia la landing
 El formulario permite crear cuenta, iniciar sesión y recuperar contraseña. Una
 cuenta nueva recibe un enlace de verificación; debe abrirlo y luego iniciar sesión.
 El backend no admite un email sin verificar ni guarda la contraseña en Firestore.
-Firebase gestiona la contraseña; VIICASA usa una cookie HttpOnly y valida la sesión.
+Firebase gestiona la contraseña; VIIHOUSE usa una cookie HttpOnly y valida la sesión.
 
 ## Apple
 

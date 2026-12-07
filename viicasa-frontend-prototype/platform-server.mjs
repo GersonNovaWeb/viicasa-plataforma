@@ -2,7 +2,7 @@ import {prepareGeolocation,locationPreference,clientIp} from '../viicasa-backend
 import {createRequire} from 'node:module';
 import {readFile} from 'node:fs/promises';
 import {buildApp} from '../viicasa-backend/src/app.js';
-import {configFromEnv} from '../viicasa-backend/src/config.js';
+import {configFromEnv,senderAddress} from '../viicasa-backend/src/config.js';
 import {hash,token,fail} from '../viicasa-backend/src/lib.js';
 import {key,now,afterMinutes} from '../viicasa-backend/src/firestore-store.js';
 import {saveCatalog,saveVariant} from '../viicasa-backend/src/firestore-catalog.js';
@@ -36,7 +36,7 @@ config.viilifeDemoMail=process.env.VIILIFE_DEMO_MAIL_MODE||'outbox';
 if(!['demo','live'].includes(config.viilifeMode)||!['outbox','smtp'].includes(config.viilifeDemoMail))throw Error('Invalid ViiLife mode');
 if(demo&&config.viilifeDemoMail==='smtp'){
   config.smtp={host:process.env.SMTP_HOST,port:Number(process.env.SMTP_PORT||587),secure:process.env.SMTP_SECURE==='true',auth:{user:process.env.SMTP_USER,pass:process.env.SMTP_PASSWORD}};
-  config.mailFrom=process.env.MAIL_FROM;
+  config.mailFrom=senderAddress(process.env.MAIL_FROM || undefined);
 }
 const api=()=>appPromise??=(buildApp(config,{logger:false}).catch(e=>{appPromise=null;throw e;}));
 export async function platformReady(){
@@ -49,7 +49,7 @@ export async function platformReady(){
   const app=await api();if(demo){await seed(app.store);await seedDemoPricing(app.store);}
   else{
     const result=await ensureConfiguredAdmin(app.store,process.env,{demo,projectId:config.firebaseProjectId});
-    if(result.state==='created')console.log('VII: acceso administrativo inicial creado.');
+    if(result.state==='created')console.log('VIIHOUSE: acceso administrativo inicial creado.');
   }
   return app;
 }

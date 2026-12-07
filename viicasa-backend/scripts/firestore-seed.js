@@ -7,7 +7,7 @@ const store=await openFirestore(config);
 try{
   await initializeStore(store);
   if(!await store.get('unique_keys',key('properties-slug','casa-demo-viicasa')))await saveCatalog(store,null,'properties',{
-    slug:'casa-demo-viicasa',name:'Casa de demostración VIICASA',description:'Datos ficticios para desarrollo local',location:'Valle de Bravo',timezone:'America/Mexico_City',
+    slug:'casa-demo-viicasa',name:'Casa de demostración VIIHOUSE',description:'Datos ficticios para desarrollo local',location:'Valle de Bravo',timezone:'America/Mexico_City',
     capacity:6,bedrooms:3,bathrooms:2,nightly_minor:250000,cleaning_minor:50000,deposit_percent:30,min_nights:2,currency:'MXN',images:[],amenities:['WiFi'],policies:'Política de ejemplo',published:true});
   if(!await store.get('unique_keys',key('products-slug','jarron-demo'))){
     const p=await saveCatalog(store,null,'products',{slug:'jarron-demo',name:'Jarrón de demostración',description:'Producto ficticio',category:'Decoración',images:[],published:true});

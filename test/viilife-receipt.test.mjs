@@ -8,7 +8,11 @@ import {deliverMail} from '../viicasa-backend/src/firestore-payments.js';
 test('PDF is a bounded binary attachment with a safe filename and an immutable snapshot',async()=>{
   const input=structuredClone(receiptSample),snapshot=receiptSnapshot(input);input.customer.name='Changed';
   assert.equal(snapshot.customer.name,'Mary Smith');
+  assert.equal(snapshot.issuerBrand,'VIIHOUSE');
+  const {issuerBrand,...legacy}=snapshot;
+  assert.match((await receiptAttachment(legacy)).filename,/^VII-/);
   const a=await receiptAttachment({...snapshot,reference:'../../test\r\n.pdf'});
+  assert.match(a.filename,/^VIIHOUSE-/);
   assert.equal(a.contentType,'application/pdf');assert.equal(a.contentDisposition,'attachment');
   assert.equal(a.content.subarray(0,5).toString(),'%PDF-');assert.ok(a.content.length<500000);
   assert.doesNotMatch(a.filename,/[\/\\\r\n]/);

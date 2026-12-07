@@ -166,6 +166,7 @@ test('commercial portfolio consolidates monthly visits; signed Stripe test event
 test('invoice Stripe adapter sends CAD and card-only Checkout with server amount and stable idempotency',async()=>{
   let captured;const gateway=invoiceGateway({paymentProvider:'stripe',stripeKey:'sk_test_fixture',siteUrl:origin},{stripe:{checkout:{sessions:{create:async(body,options)=>{captured={body,options};return{id:'cs_test',url:'https://checkout.stripe.com/test'};}}}}});
   await gateway.create({id:'p',amount_minor:9999,expires_at:new Date(Date.now()+35*60000).toISOString()},{id:'i',customer_email:'buyer@example.invalid',number:'VII-DEMO'});
+  assert.deepEqual(captured.body.branding_settings,{display_name:'VIIHOUSE'});
   assert.equal(captured.body.line_items[0].price_data.unit_amount,9999);assert.equal(captured.body.line_items[0].price_data.currency,'cad');assert.deepEqual(captured.body.payment_method_types,['card']);assert.equal(captured.options.idempotencyKey,'phase2-invoice-p');assert.equal(captured.body.metadata.phase2_invoice_id,'i');
 });
 

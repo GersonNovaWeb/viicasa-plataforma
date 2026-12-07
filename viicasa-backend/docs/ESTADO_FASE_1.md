@@ -79,7 +79,7 @@ Los correos locales permanecen en la cola y los pagos demo son simulaciones. La 
 
 ## Límites de esta entrega
 
-- Un sitio y una organización VIICASA; no incluye multitenencia ni cobro de suscripciones Básico/Pro.
+- Un sitio y una organización VIIHOUSE; no incluye multitenencia ni cobro de suscripciones Básico/Pro.
 - Una unidad reservable por propiedad. Varios departamentos/habitaciones requieren unidades separadas en el modelo futuro.
 - Precios finales configurados; no calcula automáticamente impuestos, temporadas ni fiscalidad.
 - El anticipo registra el saldo restante, pero su cobro posterior automático y las devoluciones quedan pendientes de la pasarela/políticas.

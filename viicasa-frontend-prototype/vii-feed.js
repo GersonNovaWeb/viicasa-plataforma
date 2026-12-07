@@ -56,7 +56,7 @@ export async function renderViiFeed({api,frame,L,esc,money,settings,lang,prepare
   const seen=new Set();items=items.filter(x=>{if(seen.has(x.key))return false;seen.add(x.key);return true;});
   const scroller=document.querySelector('#feed');feedCleanups.get(scroller)?.();delete scroller.dataset.restoreScroll;
   document.body.classList.remove('vii-scrolling-down');
-  document.title=(brand?{shop:'ViiShop',viilife:'ViiLife',viiconcierge:'ViiConcierge'}[brand]:'Vii · The art of being home')+' — VII';
+  document.title=(brand?{shop:'ViiShop',viilife:'ViiLife',viiconcierge:'ViiConcierge'}[brand]:'Vii · The art of being home')+' — VIIHOUSE';
   frame((showHero?viiHeroMarkup({L}):'')+'<section class="vii-feed-shell">'+(showHero?'<div class="vii-discover-heading"><p>'+L('EL UNIVERSO Vii','THE Vii WORLD')+'</p><h2 id="vii-discover" tabindex="-1">'+L('Encuentra tu próxima inspiración.','Find your next inspiration.')+'</h2></div>':'')+(brand?'<div class="vii-search-wrap"><button class="vii-search" id="intent-open">'+viiIcon('search')+' '+(brand==='viiconcierge'?L('¿A dónde?','Where to?'):L('Buscar en ','Search ')+{shop:'ViiShop',viilife:'ViiLife'}[brand])+'</button><button type="button" id="clear-intent" aria-label="'+L('Limpiar filtros','Clear filters')+'" hidden>×</button></div>':'')+'<div class="vii-tiles" id="vii-tiles"></div><p id="feed-result" role="status"></p></section>');
   document.body.classList.add('vii-experience');document.body.dataset.viiBrand=brand||'home';
   if(!showHero&&!likesOnly)document.querySelector('.vii-feed-shell').insertAdjacentHTML('afterbegin','<h1 class="vii-sr-only">'+(brand?{shop:'ViiShop',viilife:'ViiLife',viiconcierge:'ViiConcierge'}[brand]:'Vii · The art of being home')+'</h1>');

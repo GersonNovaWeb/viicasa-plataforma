@@ -32,7 +32,7 @@ export async function registerAgreements(app,{db,origin,teamGuard,adminGuard,cus
     const id=randomUUID(),leadId=randomUUID();
     await tx.query("INSERT INTO crm_leads(id,owner_id,name,email,phone,company,service,stage,priority,source,notes) VALUES($1,$2,$3,$4,$5,$6,$7,'new','normal','Customer portal',$8)",[leadId,admin.id,r.customer.name,r.customer.email,details.phone,details.company,details.service,`${details.address} · ${details.sqft} sqft\n${details.message}`]);
     await tx.query('INSERT INTO client_service_requests(id,customer_id,buyer_ref,lead_id,idempotency_key,request_hash,details) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,buyerId(r.customer),buyerRef(r.customer),leadId,idempotency_key,request_hash,JSON.stringify(details)]);
-    await queueCommercialMail(tx,'request:'+id+':customer',r.customer.email,serviceMail({subject:'Your ViiLife enquiry has been received',title:'We will be in touch',paragraphs:[`Hello ${r.customer.name},`,'The ViiLife team will contact you to discuss your property and prepare your service proposal. No payment has been taken.'],actionUrl:await guestAccess.sqlLink(tx,'enquiry',id,r.customer),actionLabel:r.customer.guest?'View my service request':'Open my VII account'}));
+    await queueCommercialMail(tx,'request:'+id+':customer',r.customer.email,serviceMail({subject:'Your ViiLife enquiry has been received',title:'We will be in touch',paragraphs:[`Hello ${r.customer.name},`,'The ViiLife team will contact you to discuss your property and prepare your service proposal. No payment has been taken.'],actionUrl:await guestAccess.sqlLink(tx,'enquiry',id,r.customer),actionLabel:r.customer.guest?'View my service request':'Open my VIIHOUSE account'}));
     await queueCommercialMail(tx,'request:'+id+':team',config.adminEmail,serviceMail({subject:'New ViiLife enquiry · team notice',title:'A new service enquiry',paragraphs:['Review and assign the new enquiry in your CRM.'],details:[['Customer',r.customer.name],['Email',r.customer.email],['Service',details.service]],actionUrl:new URL('/equipo',origin).href}));
     await tx.query('INSERT INTO team_notifications(id,user_id,body) VALUES($1,$2,$3)',[randomUUID(),admin.id,'A new client requested a ViiLife '+details.service+' service proposal.']);return{id};
   }));
@@ -50,12 +50,12 @@ export async function registerAgreements(app,{db,origin,teamGuard,adminGuard,cus
     const seller=await one(tx,'SELECT name FROM team_users WHERE id=$1',[lead.owner_id]);
     const details={first_service_date:r.body.first_service_date,arrival_window:r.body.arrival_window,billing_contact:r.body.billing_contact,properties:r.body.properties};
     const visits=plannedVisits(q.result,details);if(visits.some(v=>v.amount_minor<=0))fail(400,'The quote is too small for the selected schedule.');
-    const snapshot={segment:lead.service,customer:{name:lead.name,email:lead.email,phone:lead.phone,company:lead.company},seller_name:seller.name,scope:r.body.scope,details,quote:q.result,quote_revision:q.revision,terms:agreementTerms(lead.service),visits};
+    const snapshot={issuerBrand:'VIIHOUSE',segment:lead.service,customer:{name:lead.name,email:lead.email,phone:lead.phone,company:lead.company},seller_name:seller.name,scope:r.body.scope,details,quote:q.result,quote_revision:q.revision,terms:agreementTerms(lead.service),visits};
     const id=randomUUID();await tx.query('INSERT INTO service_contracts(id,quote_id,lead_id,seller_id,customer_email,snapshot,snapshot_hash) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,q.id,lead.id,lead.owner_id,lead.email.toLowerCase(),JSON.stringify(snapshot),snapshotHash(snapshot)]);
     await audit(tx,r.teamUser.id,'contract.create',id);return{id,status:'draft',snapshot};
   }));
   route('GET',team+'/contracts/:id',null,teamGuard,r=>db.transaction(tx=>ownedContract(tx,r.params.id,r.teamUser)));
-  route('GET',team+'/contracts/:id/print',null,teamGuard,async(r,reply)=>{const c=await db.transaction(tx=>ownedContract(tx,r.params.id,r.teamUser));return reply.type('text/html').send(documentHtml('Service agreement',contractBody(c)));});
+  route('GET',team+'/contracts/:id/print',null,teamGuard,async(r,reply)=>{const c=await db.transaction(tx=>ownedContract(tx,r.params.id,r.teamUser));return reply.type('text/html').send(documentHtml('Service agreement',contractBody,c));});
   const download=async(reply,kind,record)=>reply.type('application/pdf').header('Cache-Control','private, no-store').header('Content-Disposition',`attachment; filename="${pdfAttachment(kind,record).filename}"`).send(await servicePdf(kind,record));
   route('GET',team+'/contracts/:id/pdf',null,teamGuard,async(r,reply)=>download(reply,'contract',await db.transaction(tx=>ownedContract(tx,r.params.id,r.teamUser))));
   route('POST',team+'/contracts/:id/send',s.object({}),teamGuard,async r=>db.transaction(async tx=>{
@@ -70,7 +70,7 @@ export async function registerAgreements(app,{db,origin,teamGuard,adminGuard,cus
   }));
   route('GET',client+'/contracts',null,customerGuard,async r=>({items:(await db.query("SELECT * FROM service_contracts WHERE customer_email=$1 AND status<>'draft' ORDER BY created_at DESC",[r.customer.email])).rows}));
   route('GET',client+'/contracts/:id',null,contractGuard,r=>customerContract(db,r.params.id,r.customer));
-  route('GET',client+'/contracts/:id/print',null,contractGuard,async(r,reply)=>reply.type('text/html').send(documentHtml('Service agreement',contractBody(await customerContract(db,r.params.id,r.customer)))));
+  route('GET',client+'/contracts/:id/print',null,contractGuard,async(r,reply)=>reply.type('text/html').send(documentHtml('Service agreement',contractBody,await customerContract(db,r.params.id,r.customer))));
   route('GET',client+'/contracts/:id/pdf',null,contractGuard,async(r,reply)=>download(reply,'contract',await customerContract(db,r.params.id,r.customer)));
   route('POST',client+'/contracts/:id/accept',s.object({snapshot_hash:{type:'string',pattern:'^[a-f0-9]{64}$'},signed_name:s.str(120,2),consent:{const:true},subcontractors:{const:true},access_method:s.choice(['arrival','standing']),photo_marketing_optout:s.bool}),contractGuard,async r=>db.transaction(async tx=>{
     r.body.signed_name=r.body.signed_name.trim();if(r.body.signed_name.length<2)fail(400,'Enter your full name.');
@@ -113,7 +113,7 @@ export async function registerAgreements(app,{db,origin,teamGuard,adminGuard,cus
     if(!visits.length)fail(409,'There are no uninvoiced billable visits in this period.');
     const total=visits.reduce((n,v)=>n+Number(v.amount_minor),0),discount=visits.reduce((n,v)=>n+Number(v.discount_minor),0),id=randomUUID();
     const calendar=invoiceCalendar(c.snapshot.segment);
-    const snapshot={customer:c.snapshot.customer,payment_terms:c.snapshot.segment==='commercial'?'Net 15':'Due on completion',exclusions:c.snapshot.quote.exclusions,lines:visits.map(v=>({visit_id:v.id,date:iso(v.service_date),address:v.address,service:c.snapshot.quote.service,amount_minor:Number(v.amount_minor),discount_minor:Number(v.discount_minor),...(v.pricing?.amount_minor!==undefined?{pricing:v.pricing}:{})}))};
+    const snapshot={issuerBrand:'VIIHOUSE',customer:c.snapshot.customer,payment_terms:c.snapshot.segment==='commercial'?'Net 15':'Due on completion',exclusions:c.snapshot.quote.exclusions,lines:visits.map(v=>({visit_id:v.id,date:iso(v.service_date),address:v.address,service:c.snapshot.quote.service,amount_minor:Number(v.amount_minor),discount_minor:Number(v.discount_minor),...(v.pricing?.amount_minor!==undefined?{pricing:v.pricing}:{})}))};
     if(c.snapshot.quote.pricing?.status==='applied'){
       if(visits.some(v=>{
         const original=c.snapshot.quote.pricing.rows.find(row=>row.property_index===v.property_index&&row.visit_index===v.pricing?.visit_index);
@@ -132,8 +132,8 @@ export async function registerAgreements(app,{db,origin,teamGuard,adminGuard,cus
   const clientInvoice=async(tx,id,u)=>{const i=await one(tx,'SELECT * FROM service_invoices WHERE id=$1 AND customer_email=$2',[id,u.email]);if(!i)fail(404,'Invoice not found.');return invoiceWithFinance(tx,i);};
   route('GET',team+'/invoices',null,teamGuard,async r=>({items:await Promise.all((await db.query('SELECT i.* FROM service_invoices i JOIN service_contracts c ON c.id=i.contract_id JOIN crm_leads l ON l.id=c.lead_id WHERE ($1::boolean OR l.owner_id=$2) ORDER BY i.issued_at DESC',[r.teamUser.role==='admin',r.teamUser.id])).rows.map(async i=>numInvoice(await invoiceWithFinance(db,i))))}));
   route('GET',client+'/invoices',null,customerGuard,async r=>({items:await Promise.all((await db.query('SELECT * FROM service_invoices WHERE customer_email=$1 ORDER BY issued_at DESC',[r.customer.email])).rows.map(async i=>numInvoice(await invoiceWithFinance(db,i))))}));
-  route('GET',team+'/invoices/:id/print',null,teamGuard,async(r,reply)=>{const i=await db.transaction(tx=>teamInvoice(tx,r.params.id,r.teamUser));return reply.type('text/html').send(documentHtml(i.number,invoiceBody(i)));});
-  route('GET',client+'/invoices/:id/print',null,invoiceGuard,async(r,reply)=>reply.type('text/html').send(documentHtml('Service invoice',invoiceBody(await clientInvoice(db,r.params.id,r.customer)))));
+  route('GET',team+'/invoices/:id/print',null,teamGuard,async(r,reply)=>{const i=await db.transaction(tx=>teamInvoice(tx,r.params.id,r.teamUser));return reply.type('text/html').send(documentHtml(i.number,invoiceBody,i));});
+  route('GET',client+'/invoices/:id/print',null,invoiceGuard,async(r,reply)=>reply.type('text/html').send(documentHtml('Service invoice',invoiceBody,await clientInvoice(db,r.params.id,r.customer))));
   route('GET',team+'/invoices/:id/pdf',null,teamGuard,async(r,reply)=>download(reply,'invoice',await db.transaction(tx=>teamInvoice(tx,r.params.id,r.teamUser))));
   route('GET',client+'/invoices/:id/pdf',null,invoiceGuard,async(r,reply)=>download(reply,'invoice',await clientInvoice(db,r.params.id,r.customer)));
   route('POST',client+'/invoices/:id/payment',s.object({}),invoiceGuard,async r=>{

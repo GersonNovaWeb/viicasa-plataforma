@@ -1,4 +1,4 @@
-# VIICASA en Hostinger
+# VIIHOUSE en Hostinger
 
 ## Configuración actual: plataforma real, pagos Stripe de prueba (11 octubre 2026)
 
@@ -48,7 +48,7 @@ no envían correos reales; el flujo completo con SMTP se valida en Hostinger.
 Los tres servicios usan la cola `mail_outbox`, el mismo remitente y SMTP. No se
 necesitan nuevas variables ni índices adicionales. El cambio no toca Coming Soon.
 
-- Bienvenida en inglés: una por **nueva cuenta verificada** en VIICASA, tras el
+- Bienvenida en inglés: una por **nueva cuenta verificada** en VIIHOUSE, tras el
   primer acceso con Google, Apple o correo/contraseña. Los proveedores deben
   estar habilitados externamente. La verificación de email sigue siendo de
   Firebase; la bienvenida no la sustituye. Reingresos, cuentas antiguas y

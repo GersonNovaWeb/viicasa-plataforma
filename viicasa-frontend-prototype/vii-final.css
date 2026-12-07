@@ -225,8 +225,9 @@ html[data-vii-ux-final] #service-like[aria-pressed=true] svg{fill:currentColor}
 html[data-vii-ux-final] body[data-service-brand] .vx-back{display:none}
 @media(max-width:700px){
   html[data-vii-ux-final] .header{display:grid;grid-template-columns:minmax(0,1fr) auto 40px!important;padding:8px 16px 0!important;gap:0!important;height:102px;align-content:start}
-  html[data-vii-ux-final] .header .wordmark{display:block;font-size:0!important;letter-spacing:0!important;grid-column:1;grid-row:1;width:68px;height:48px}
-  html[data-vii-ux-final] .header .wordmark .brand-logo{width:66px;height:42px;padding:0}
+  html[data-vii-ux-final] .header .wordmark{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;font-size:0!important;letter-spacing:0!important;grid-column:1;grid-row:1;width:68px;height:48px}
+  html[data-vii-ux-final] .header .wordmark .brand-logo{width:56px;height:29px;padding:0}
+  html[data-vii-ux-final] .header .wordmark .brand-name{align-self:center;font-size:10px;letter-spacing:.12em}
   html[data-vii-ux-final] .header .brand-caption{display:none}
   html[data-vii-ux-final] .header .menu-toggle{display:flex;grid-column:3;grid-row:1;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;width:40px;height:44px;padding:10px 6px;gap:5px}
   html[data-vii-ux-final] .header .menu-toggle span{width:23px;height:2px;transform:none!important;opacity:1!important;background:var(--vii-navy)!important}

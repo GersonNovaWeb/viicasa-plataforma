@@ -6,7 +6,7 @@ import {brandedMail} from './platform-mail.js';
 
 const adminSchema=body=>({body});
 const role=s.choice(['host','seller']),section=s.choice(['orders','services','agenda']);
-const mail=(title,paragraphs,url,label='View details')=>brandedMail({subject:'VII · '+title,title,paragraphs,...(url?{actionUrl:url,actionLabel:label}:{})});
+const mail=(title,paragraphs,url,label='View details')=>brandedMail({subject:'VIIHOUSE · '+title,title,paragraphs,...(url?{actionUrl:url,actionLabel:label}:{})});
 const cleanApplication=x=>{const {password_hash,token_hash,...safe}=x;return safe;};
 const partnerPublic=x=>({id:x.id,name:x.name,email:x.email,role:x.role,active:x.active});
 export async function registerLaunchCorrections(app,store,config,guard){
