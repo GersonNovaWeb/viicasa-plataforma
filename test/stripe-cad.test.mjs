@@ -19,3 +19,31 @@ test('ViiLife checkout disables adaptive FX without changing shop or property se
   assert.equal(captured[1].params.adaptive_pricing,undefined);
   assert.equal(captured[2].params.adaptive_pricing,undefined);
 });
+
+test('checkout retries can recover a session already created under either earlier brand payload', async () => {
+  const mismatch = Object.assign(new Error('Parameters differ for this key'), {type:'StripeIdempotencyError',statusCode:400});
+  const payment = {id:'retry',currency:'CAD',amount_minor:2500,expires_at:'2030-01-01T12:00:00Z'};
+  const checkout = {id:'order-1',kind:'order',customer_email:'buyer@example.invalid'};
+
+  for (const existingBrand of ['VIIHOUSE', 'VII']) {
+    const attempts = [];
+    const stripe = {checkout:{sessions:{create:async (params, options) => {
+      attempts.push(options.idempotencyKey);
+      const item = params.line_items[0].price_data;
+      assert.equal(item.currency,'cad');
+      assert.equal(item.unit_amount,2500);
+      assert.equal(params.metadata.payment_id,'retry');
+      if (params.branding_settings || !item.product_data.name.startsWith(existingBrand+' ')) throw mismatch;
+      return {id:'cs_existing',url:'https://checkout.stripe.com/example'};
+    }}}};
+    const gateway=paymentGateway({paymentProvider:'stripe',siteUrl:'https://example.invalid'},{stripe});
+    assert.equal((await gateway.create(payment,checkout)).reference,'cs_existing');
+    assert.deepEqual(attempts,Array(existingBrand==='VIIHOUSE'?2:3).fill('viicasa-retry'));
+  }
+  let count=0;
+  const outage=new Error('Stripe unavailable');
+  const stripe={checkout:{sessions:{create:async()=>{count++;throw outage;}}}};
+  const gateway=paymentGateway({paymentProvider:'stripe',siteUrl:'https://example.invalid'},{stripe});
+  await assert.rejects(gateway.create(payment,checkout),error=>error===outage);
+  assert.equal(count,1);
+});
